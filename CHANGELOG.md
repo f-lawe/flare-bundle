@@ -4,7 +4,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Changed
-- Publish branch and pull request coverage reports through Codecov, with linked PR comments and project coverage checks, and retain ReportGenerator for the absolute 45% line-coverage check and CI summary
+- Publish branch and pull request coverage reports through Codecov, with linked PR comments and project coverage checks, and raise ReportGenerator's absolute line-coverage minimum from 45% to 75% while retaining the CI summary
 
 ## [3.4.0] - 2026-11-23
 

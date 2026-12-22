@@ -22,9 +22,9 @@ return (new Config())
         'declare_strict_types' => [
             'strategy' => 'enforce',
         ],
-        'method_chaining_indentation' => false,
+        'method_chaining_indentation'         => false,
         'php_unit_test_class_requires_covers' => false,
-        'yoda_style'                  => [
+        'yoda_style'                          => [
             'equal'            => false,
             'identical'        => false,
             'less_and_greater' => false,

@@ -11,7 +11,7 @@ The main integration points are:
 - Symfony's event dispatcher and `HttpKernel` for HTTP requests;
 - the payloads produced by the real Spatie Flare client.
 
-Code coverage helps find branches that no scenario reaches and acts as a regression guard through the **45% minimum line-coverage threshold enforced in CI**. It is not a target to maximize: scenarios should be chosen for the observable behavior they verify, not solely to increase the percentage. A focused test is appropriate when a branch cannot be exercised realistically through an external scenario.
+Code coverage helps find branches that no scenario reaches and acts as a regression guard through the **75% minimum line-coverage threshold enforced in CI**. It is not a target to maximize: scenarios should be chosen for the observable behavior they verify, not solely to increase the percentage. A focused test is appropriate when a branch cannot be exercised realistically through an external scenario.
 
 ## Test harness
 
@@ -74,7 +74,7 @@ composer run check
 Run the following command with Xdebug or PCOV enabled to generate a Cobertura XML report:
 
 ```bash
-composer run coverage
+composer run test:coverage
 ```
 
 The report is written to `build/coverage/cobertura.xml`, which is ignored by Git. The dedicated `.github/workflows/code-coverage.yaml` workflow installs PCOV and runs this command on pushes and pull requests targeting `master`, as well as on manual dispatches.
@@ -82,10 +82,10 @@ The report is written to `build/coverage/cobertura.xml`, which is ignored by Git
 The workflow sets up .NET 10 and uses **ReportGenerator 5.6.3** to generate a Markdown job summary directly from the Cobertura file. No additional Composer package is required. ReportGenerator enforces the line-coverage threshold with:
 
 ```yaml
-customSettings: minimumCoverageThresholds:lineCoverage=45;maximumDecimalPlacesForCoverageQuotas=2
+customSettings: minimumCoverageThresholds:lineCoverage=75;maximumDecimalPlacesForCoverageQuotas=2
 ```
 
-The check fails below **45%**. The baseline when this threshold was introduced was **47.49%** of the lines in `src/` (208/438 lines). To prevent merging, mark the `PHPUnit coverage` check as required in the branch protection rules.
+The check fails below **75%**. The threshold was raised from 45% after the suite reached **77.40%** of the lines in `src/` (339/438 lines). To prevent merging, mark the `PHPUnit coverage` check as required in the branch protection rules.
 
 After PHPUnit creates the Cobertura report, the workflow uploads it directly to Codecov with `codecov/codecov-action@v5`. The explicit `files` input and `disable_search` ensure that only `build/coverage/cobertura.xml` is uploaded, and `fail_ci_if_error: true` makes upload failures fail the CI job. The pull request number is passed explicitly so internal pull request uploads are associated with the correct report. A direct link to the tested commit's report is also added to the CI job summary. No coverage artifact or secondary publication workflow is required.
 
@@ -93,8 +93,8 @@ Codecov associates each upload with the tested commit. On a pull request, it com
 
 The comment configuration uses `require_base: false` and `hide_project_coverage: false`, allowing even the initial integration pull request to receive a comment with direct links to its Codecov report. A base report is still required for comparison metrics.
 
-The root `codecov.yml` enables the `codecov/project` check on pull requests with `target: auto` and `threshold: 1%`. It compares project coverage with the base commit using this 1% threshold. This complements the absolute 45% threshold enforced by ReportGenerator; it does not replace it. Project coverage checks are unavailable for organizations on Codecov's Team plan.
+The root `codecov.yml` enables the `codecov/project` check on pull requests with `target: auto` and `threshold: 1%`. It compares project coverage with the base commit using this 1% threshold. This complements the absolute 75% threshold enforced by ReportGenerator; it does not replace it. Project coverage checks are unavailable for organizations on Codecov's Team plan.
 
-ReportGenerator still generates the Markdown job summary and enforces the **45% line-coverage threshold**. Its final enforcement step preserves a failed `PHPUnit coverage` check. The Codecov upload runs before ReportGenerator, so the report is submitted even when the coverage threshold fails.
+ReportGenerator still generates the Markdown job summary and enforces the **75% line-coverage threshold**. Its final enforcement step preserves a failed `PHPUnit coverage` check. The Codecov upload runs before ReportGenerator, so the report is submitted even when the coverage threshold fails.
 
 Before the first upload, enable the repository in Codecov and install its GitHub integration. Add the repository upload token as the `CODECOV_TOKEN` GitHub Actions secret. Fork pull requests do not receive this secret, so the repository's Codecov tokenless upload policy must permit those contributions. GitHub Pages, the `pages-content` storage branch, artifact retention, and custom badge generation are no longer used for coverage publication.
