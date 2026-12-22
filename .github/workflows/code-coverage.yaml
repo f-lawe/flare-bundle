@@ -41,7 +41,7 @@ jobs:
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
       - name: Run tests with coverage
-        run: composer run coverage
+        run: composer run test:coverage
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v5
@@ -72,7 +72,7 @@ jobs:
           reports: build/coverage/cobertura.xml
           targetdir: build/coverage/report
           reporttypes: MarkdownSummaryGithub
-          customSettings: minimumCoverageThresholds:lineCoverage=45;maximumDecimalPlacesForCoverageQuotas=2
+          customSettings: minimumCoverageThresholds:lineCoverage=75;maximumDecimalPlacesForCoverageQuotas=2
 
       - name: Add coverage to the job summary
         run: cat build/coverage/report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"

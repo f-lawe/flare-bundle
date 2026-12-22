@@ -28,7 +28,8 @@
         "phpstan/phpstan": "^2.1",
         "phpunit/phpunit": "^12.0",
         "symfony/console": "^7.0 || ^8.0",
-        "symfony/messenger": "^7.0 || ^8.0"
+        "symfony/messenger": "^7.0 || ^8.0",
+        "symfony/monolog-bundle": "^3.11 || ^4.0"
     },
     "suggest": {
         "symfony/console": "Report errors raised by console commands",
@@ -58,8 +59,8 @@
     "scripts": {
         "analyse": "phpstan analyse -c ./phpstan.neon",
         "check": "php-cs-fixer check && composer normalize --dry-run",
-        "coverage": "phpunit --coverage-cobertura=build/coverage/cobertura.xml",
         "fix": "php-cs-fixer fix && composer normalize",
-        "test": "phpunit"
+        "test": "phpunit",
+        "test:coverage": "phpunit --coverage-cobertura=build/coverage/cobertura.xml"
     }
 }

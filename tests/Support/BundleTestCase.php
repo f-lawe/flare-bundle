@@ -6,8 +6,11 @@ namespace Flawe\FlareBundle\Tests\Support;
 
 use Flawe\FlareBundle\FlareBundle;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Spatie\FlareClient\Flare;
 use Spatie\FlareClient\Senders\Sender;
+use Symfony\Bundle\MonologBundle\MonologBundle;
+use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
@@ -17,11 +20,12 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 abstract class BundleTestCase extends TestCase
 {
     /**
-     * @param array<string, mixed> $config
+     * @param array<string, mixed>               $config
+     * @param null|class-string<LoggerInterface> $loggerClass
      *
      * @return array{bundle: FlareBundle, container: ContainerBuilder, sender: RecordingSender}
      */
-    protected function createBundle(array $config): array
+    protected function createBundle(array $config, bool $withMonolog = false, ?string $loggerClass = null): array
     {
         $container = new ContainerBuilder();
         $container->setParameter('kernel.environment', 'test');
@@ -34,8 +38,35 @@ abstract class BundleTestCase extends TestCase
             throw new \LogicException('The Flare bundle extension is not available.');
         }
 
-        $bundle->build($container);
-        $extension->load([$config], $container);
+        if ($withMonolog) {
+            $monologBundle    = new MonologBundle();
+            $monologExtension = $monologBundle->getContainerExtension();
+
+            if (!$monologExtension instanceof ExtensionInterface) {
+                throw new \LogicException('The Monolog bundle extension is not available.');
+            }
+
+            $container->registerExtension($monologExtension);
+            $container->registerExtension($extension);
+
+            $monologBundle->build($container);
+            $bundle->build($container);
+
+            $container->loadFromExtension($monologExtension->getAlias(), [
+                'handlers' => [
+                    'test' => ['type' => 'test'],
+                ],
+            ]);
+            $container->loadFromExtension($extension->getAlias(), $config);
+        }
+        else {
+            $bundle->build($container);
+            $extension->load([$config], $container);
+        }
+
+        if ($loggerClass !== null) {
+            $container->setDefinition('logger', (new Definition($loggerClass))->setPublic(true));
+        }
 
         $container->setDefinition(
             Sender::class,
@@ -46,6 +77,23 @@ abstract class BundleTestCase extends TestCase
             (new Definition(EventDispatcher::class))->setPublic(true),
         );
         $container->addCompilerPass(new RegisterListenersPass());
+        $container->addCompilerPass(new class implements CompilerPassInterface {
+            #[\Override]
+            public function process(ContainerBuilder $container): void
+            {
+                foreach (['logger', 'monolog.handler.flare'] as $id) {
+                    if ($container->hasAlias($id)) {
+                        $container->getAlias($id)->setPublic(true);
+                    }
+                }
+
+                foreach (['logger', 'monolog.handler.test'] as $id) {
+                    if ($container->hasDefinition($id)) {
+                        $container->getDefinition($id)->setPublic(true);
+                    }
+                }
+            }
+        });
         $container->compile();
 
         $sender = $container->get(Sender::class);

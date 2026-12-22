@@ -27,7 +27,7 @@ composer run check
 ```
 
 - `composer run test` runs the PHPUnit integration scenarios in `tests/`; see the [testing strategy](docs/testing.md).
-- `composer run coverage` generates `build/coverage/cobertura.xml` and requires Xdebug or PCOV. The dedicated Code Coverage workflow uploads the report to Codecov for branch reports and linked pull request comments, and checks project coverage against the base with a 1% threshold, while ReportGenerator checks the absolute 45% line-coverage minimum and writes the CI summary.
+- `composer run test:coverage` generates `build/coverage/cobertura.xml` and requires Xdebug or PCOV. The dedicated Code Coverage workflow uploads the report to Codecov for branch reports and linked pull request comments, and checks project coverage against the base with a 1% threshold, while ReportGenerator checks the absolute 75% line-coverage minimum and writes the CI summary.
 - `composer run analyse` runs PHPStan at level 10 on `src/`, `config/` and `tests/`.
 - `composer run check` checks PHP CS Fixer formatting and `composer.json` normalization.
 - `composer run fix` automatically fixes formatting and normalizes Composer files; review its changes carefully.
