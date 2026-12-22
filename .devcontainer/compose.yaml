@@ -5,6 +5,11 @@ services:
     container_name: flare-bundle
     hostname: flare-bundle
     image: thecodingmachine/php:8.3-v5-fpm
+    environment:
+      KILO_ACCOUNT_BACKEND: "file"
+      PHP_EXTENSION_MYSQLI: "0"
+      PHP_EXTENSION_PDO_MYSQL: "0"
+      PHP_EXTENSION_MYSQLND: "0"
     volumes:
       - ~/.ssh:/home/docker/.ssh
       - ../:/workspaces/flare-bundle
@@ -12,8 +17,9 @@ services:
       - bash-history:/home/docker/.bash
       # Utilities
       - ~/.bashrc:/tmp/host/.bashrc
-      - ~/.config/kilo/kilo.jsonc:/tmp/host/kilo.jsonc
-      - ~/.local/share/kilo:/tmp/host/kilo
+      - ~/.config/kilo:/home/docker/.config/kilo
+      - ~/.local/share/kilo:/home/docker/.local/share/kilo
+      - ~/.local/share/kilo-uts:/home/docker/.local/share/kilo-uts
     working_dir: /workspaces/flare-bundle
     command: tail -f /dev/null
 

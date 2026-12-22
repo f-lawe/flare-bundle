@@ -4,14 +4,13 @@ cd
 sudo chown -R docker:docker /workspaces/flare-bundle
 
 # Copy config files from host
-php -r "file_put_contents('./copy_if_exists.sh', file_get_contents('https://gist.githubusercontent.com/f-lawe/f2b99dabbc761a0f90b44952ac021363/raw/copy_if_exists.sh'));"
-chmod +x ./copy_if_exists.sh
+if [ -f /tmp/host/.bashrc ]; then
+    sudo install -o docker -g docker -m 0644 \
+        /tmp/host/.bashrc \
+        /home/docker/.bashrc
 
-./copy_if_exists.sh /tmp/host/.bashrc ~/.bashrc 1000:1000 755 644
-./copy_if_exists.sh /tmp/host/kilo.jsonc ~/.config/kilo/kilo.jsonc 1000:1000 755 644
-./copy_if_exists.sh /tmp/host/kilo ~/.local/share/kilo 1000:1000 755 644
-
-rm ./copy_if_exists.sh
+    echo "✅ Copied: /tmp/host/.bashrc → /home/docker/.bashrc"
+fi
 
 # Fix .ssh folder permissions
 if [ -d ~/.ssh ]; then
