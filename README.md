@@ -6,6 +6,7 @@
 [![Licence](https://img.shields.io/packagist/l/flawe/flare-bundle
 )](./LICENCE.md)
 [![GitHub Actions](https://img.shields.io/github/actions/workflow/status/f-lawe/flare-bundle/pr-checks.yaml)](https://github.com/f-lawe/flare-bundle/actions/workflows/pr-checks.yaml)
+[![Codecov](https://codecov.io/github/f-lawe/flare-bundle/graph/badge.svg?token=JB5RU3F03N)](https://codecov.io/github/f-lawe/flare-bundle)
 
 Send Symfony errors to Flare! This project is the Symfony counterpart of the [Laravel Flare](https://github.com/spatie/laravel-flare) package.
 
@@ -177,4 +178,16 @@ In long-running processes, every unit of work is traced as a [subtask](https://f
 flare:
     subtasks: never
 ```
+
+## Testing
+
+Run the integration test suite with:
+
+```bash
+composer run test
+```
+
+See the [testing strategy](docs/testing.md) for the scenario-based approach, the test harness, and instructions for adding new scenarios.
+
+Generate the Cobertura coverage report with `composer run coverage` (Xdebug or PCOV is required). The coverage workflow uploads it to [Codecov](https://app.codecov.io/github/f-lawe/flare-bundle) on pushes to `master`, pull requests, and manual dispatches. Codecov provides the branch badge, detailed reports, and automatic pull request comments containing direct report links, even before the first base report is available. The CI job summary also links directly to each tested commit's report. Its `codecov/project` check compares coverage with the base commit using a 1% threshold. ReportGenerator independently enforces the 45% line-coverage threshold and adds a summary to the CI job. Before the first upload, enable the repository in Codecov, install its GitHub integration, and add the upload token as the `CODECOV_TOKEN` GitHub Actions secret. See the testing documentation for base-report requirements and fork pull request considerations.
 

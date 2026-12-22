@@ -13,10 +13,10 @@ services:
     volumes:
       - ~/.ssh:/home/docker/.ssh
       - ../:/workspaces/flare-bundle
-      # Bash history
+      # Bash
       - bash-history:/home/docker/.bash
-      # Utilities
       - ~/.bashrc:/tmp/host/.bashrc
+      # Kilo Code
       - ~/.config/kilo:/home/docker/.config/kilo
       - ~/.local/share/kilo:/home/docker/.local/share/kilo
       - ~/.local/share/kilo-uts:/home/docker/.local/share/kilo-uts

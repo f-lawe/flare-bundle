@@ -23,6 +23,7 @@ return (new Config())
             'strategy' => 'enforce',
         ],
         'method_chaining_indentation' => false,
+        'php_unit_test_class_requires_covers' => false,
         'yoda_style'                  => [
             'equal'            => false,
             'identical'        => false,
