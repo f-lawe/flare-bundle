@@ -1,0 +1,84 @@
+name: Code Coverage
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coverage-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  coverage:
+    name: PHPUnit coverage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the commit being tested
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Set up PHP with PCOV
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: simplexml
+          coverage: pcov
+
+      - name: Validate composer.json and composer.lock
+        run: composer validate --strict
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Run tests with coverage
+        run: composer run coverage
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v5
+        with:
+          files: ./build/coverage/cobertura.xml
+          disable_search: true
+          fail_ci_if_error: true
+          override_pr: ${{ github.event.pull_request.number }}
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+      - name: Add the Codecov report link to the job summary
+        env:
+          CODECOV_REPORT_URL: https://app.codecov.io/github/${{ github.repository }}/commit/${{ github.event.pull_request.head.sha || github.sha }}
+        run: echo "[Open the Codecov coverage report]($CODECOV_REPORT_URL)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up .NET for ReportGenerator
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.x
+          dotnet-quality: ga
+
+      - name: Generate the report and check the coverage threshold
+        id: report
+        continue-on-error: true
+        uses: danielpalme/ReportGenerator-GitHub-Action@fd404d06b34ea07a99ad9bf691bfc0b2cb9fcdb4
+        with:
+          reports: build/coverage/cobertura.xml
+          targetdir: build/coverage/report
+          reporttypes: MarkdownSummaryGithub
+          customSettings: minimumCoverageThresholds:lineCoverage=45;maximumDecimalPlacesForCoverageQuotas=2
+
+      - name: Add coverage to the job summary
+        run: cat build/coverage/report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Enforce the coverage threshold
+        if: steps.report.outcome == 'failure'
+        run: |
+          echo "ReportGenerator failed; inspect the report and the job summary for details." >&2
+          exit 1

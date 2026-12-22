@@ -1,6 +1,11 @@
 # Changelog
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- Publish branch and pull request coverage reports through Codecov, with linked PR comments and project coverage checks, and retain ReportGenerator for the absolute 45% line-coverage check and CI summary
+
 ## [3.4.0] - 2026-11-23
 
 ### Added
